@@ -386,8 +386,7 @@ button{font-family:inherit;cursor:pointer}
     <div class="filter-bar" id="filterBar">
       <div class="fgroup grow"><div class="fhead"><span class="filter-label">ZSM · Zone</span><div class="seg" id="zoneModeSeg"><button data-m="single">Single</button><button data-m="multi" class="on">Multi</button></div></div><div class="zone-btns" id="zoneBtns"></div></div>
       <div class="fgroup"><div class="fhead"><span class="filter-label">ASM</span></div><div class="dd" id="asmDd"></div></div>
-      <div class="fgroup"><div class="fhead"><span class="filter-label">Month</span></div><div class="frow"><select class="filter-select" id="monthFromSel"></select><span class="to">to</span><select class="filter-select" id="monthToSel"></select></div></div>
-      <div class="fgroup"><div class="fhead"><span class="filter-label">Status</span></div><div class="frow"><select class="filter-select" id="statusSel"><option value="">All</option><option value="Active">Active</option><option value="Inactive">Inactive</option></select><button class="clear-btn" id="clearFiltersBtn" type="button">✕ Clear</button></div></div>
+      <div class="fgroup"><div class="fhead"><span class="filter-label">Month</span></div><div class="frow"><select class="filter-select" id="monthFromSel"></select><span class="to">to</span><select class="filter-select" id="monthToSel"></select><button class="clear-btn" id="clearFiltersBtn" type="button">✕ Clear</button></div></div>
     </div>
     <div class="content" id="content"><div class="main" id="mainContent"></div></div>
   </div>
@@ -1429,7 +1428,9 @@ function renderZoneTiles(){
     b.onclick = onclick; return b;
   };
   zb.appendChild(mk('All ZSM','',state.zones.size===0,()=>{ state.zones.clear(); afterGeoChange(); },'all'));
-  RAW_DATA.zones.forEach(z=>{
+  const ZONE_ORDER = ['Dhaka North','Dhaka South','Chittagong','South Bengal','North Bengal'];
+  const rank = z => { const i = ZONE_ORDER.findIndex(n=>regionsOf(z).includes(n)); return i<0 ? 99 : i; };
+  [...RAW_DATA.zones].map((z,i)=>({z,i})).sort((x,y)=>rank(x.z)-rank(y.z)||x.i-y.i).map(o=>o.z).forEach(z=>{
     const r = regionsOf(z);
     zb.appendChild(mk(z, r.length>2 ? r.slice(0,2).join(', ')+'…' : r.join(', '), state.zones.has(z), ()=>{
       if(state.zoneMode==='single'){
@@ -1522,7 +1523,6 @@ function setupFilters(){
   mt.onchange=()=>{state.monthTo=mt.value;renderAll(true);};
   state.categories.clear();
 
-  document.getElementById('statusSel').onchange=e=>{state.status=e.target.value;renderAll(true);};
 
   document.getElementById('clearFiltersBtn').onclick=()=>{
     state.zones.clear(); state.asms.clear();
@@ -1530,7 +1530,6 @@ function setupFilters(){
     mf.value=state.monthFrom; mt.value=state.monthTo;
     state.categories.clear();
     state.status='';
-    document.getElementById('statusSel').value='';
     renderZoneTiles(); renderAsmDropdown();
     renderAll(true);
   };
