@@ -275,6 +275,8 @@ button{font-family:inherit;cursor:pointer}
 .dm-chartbox{padding:14px 16px;border-radius:16px;background:var(--panel);border:1px solid var(--line);margin-bottom:14px}
 .dm-chartbox .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;font-weight:700}
 .dm-chartbox .seg{margin-left:auto}
+.dm-tot{margin-left:auto;font-size:12px;font-weight:800;color:var(--a1);background:rgba(45,226,177,.12);border:1px solid rgba(45,226,177,.3);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.dm-hint{font-size:10.5px;color:var(--mut);margin:-2px 0 8px;line-height:1.35}
 .dm-chart{height:340px;position:relative}
 .dm-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 .dm-table{width:100%;border-collapse:collapse;font-size:11.5px}
@@ -1320,7 +1322,9 @@ window.openSku = function(code){
     const mx = arr.length?arr[0][1]:1;
     return arr.length? arr.map(([k,v])=>`<div class="bar-row ${sel.has(k)?'sel':''}"><div class="n" title="${esc(k)}">${esc(lab?lab(k):k)}</div><div class="bg"><div class="fg" style="width:${(v/mx*100).toFixed(1)}%"></div></div><div class="v">৳${fmt(v)}</div></div>`).join('') : '<div class="no-data" style="padding:14px">No sales in selected months</div>';
   };
-  const selZ = state.zones.size||state.asms.size ? '' : '';
+  const zTot = Object.values(zSum).reduce((a,b)=>a+b,0), aTot = Object.values(aSum).reduce((a,b)=>a+b,0);
+  const totTag = (t)=>`<span class="dm-tot">Total ৳${fmt(t)}</span>`;
+  const hint = txt=>`<div class="dm-hint">${txt}</div>`;
   const geo = [...state.zones].map(z=>z).concat([...state.asms]);
   const html = `<div class="dm-body">
     <div class="dm-imgcol">
@@ -1356,8 +1360,8 @@ window.openSku = function(code){
       <div class="dm-chartbox"><div class="hd">Monthly trend <span style="font-weight:500;color:var(--mut);font-size:11px">with data labels</span>${segHtml()}</div>
         <div class="dm-chart"><canvas id="dmCanvas"></canvas></div></div>
       <div class="dm-two">
-        <div class="dm-chartbox" style="margin:0"><div class="hd">NSI by ZSM / Zone</div>${bars(zSum,state.zones,8,k=>k+(regionsOf(k).length?' · '+regionsOf(k)[0]:''))}</div>
-        <div class="dm-chartbox" style="margin:0"><div class="hd">Top ASMs</div>${bars(aSum,state.asms,8)}</div>
+        <div class="dm-chartbox" style="margin:0"><div class="hd">NSI by ZSM / Zone ${totTag(zTot)}</div>${hint('Whole-SKU sales, all zones (not filtered). Longest bar = best zone.')}${bars(zSum,state.zones,8,k=>k+(regionsOf(k).length?' · '+regionsOf(k)[0]:''))}</div>
+        <div class="dm-chartbox" style="margin:0"><div class="hd">Top ASMs ${totTag(aTot)}</div>${hint('Top 8 ASMs, all areas (not filtered). Total = all ASMs.')}${bars(aSum,state.asms,8)}</div>
       </div>
       <div class="dm-chartbox" style="margin:0"><div class="hd">Month-by-month data</div>${monthTable(months,nsi,qty)}</div>
     </div></div>`;
